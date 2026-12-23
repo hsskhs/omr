@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កម្មវិធីបង្ហាញស្លាយសំណួរប្រឡង (OMR / EvalBee)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Kantumruy Pro & Noto Sans Khmer -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 50%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+    .option-card {
+      transition: all 0.18s ease-in-out;
+    }
+    .option-card:hover {
+      transform: translateY(-1px);
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar for navigator */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+  <!-- ==================== START SCREEN ==================== -->
+  <div id="start-screen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl shadow-indigo-100/80 border border-slate-100 overflow-hidden fade-in">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 p-6 sm:p-8 text-white text-center relative">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm mb-3 shadow-inner">
+          <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold leading-snug">កម្មវិធីបង្ហាញស្លាយសំណួរប្រឡង (OMR / EvalBee)</h1>
+        <p class="text-indigo-100 mt-2 text-sm sm:text-base">បង្ហាញសំណួរ និងជម្រើស A, B, C ដោយស្វ័យប្រវត្តិសម្រាប់គ្រប់មុខវិជ្ជា</p>
+      </div>
+
+      <!-- Form Body -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Info Pills -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-indigo-50 rounded-2xl p-3 border border-indigo-100">
+            <div id="pill-q-count" class="text-indigo-700 font-bold text-lg sm:text-xl">0</div>
+            <div class="text-xs sm:text-sm text-slate-600">សំណួរ</div>
+          </div>
+          <div class="bg-blue-50 rounded-2xl p-3 border border-blue-100">
+            <div id="pill-duration" class="text-blue-700 font-bold text-lg sm:text-xl">30 នាទី</div>
+            <div class="text-xs sm:text-sm text-slate-600">រយៈពេលសរុប</div>
+          </div>
+          <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-100">
+            <div id="pill-per-q" class="text-emerald-700 font-bold text-lg sm:text-xl">-</div>
+            <div class="text-xs sm:text-sm text-slate-600">ក្នុង ១ សំណួរ</div>
+          </div>
+        </div>
+
+        <!-- Candidate Name / Exam Title -->
+        <div>
+          <label for="candidate-name" class="block text-sm font-semibold text-slate-700 mb-2">
+            ឈ្មោះថ្នាក់ / ការប្រឡង <span class="text-slate-400 font-normal">(ស្រេចចិត្ត)</span>
+          </label>
+          <input
+            type="text"
+            id="candidate-name"
+            placeholder="ឧ. ថ្នាក់ទី ១០ A - ប្រឡងឆមាស..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition text-base"
+          />
+        </div>
+
+        <!-- Exam Code / Seed for consistent Answer Key across classes -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+          <label for="exam-seed" class="block text-sm font-semibold text-indigo-900">
+            កូដវិញ្ញាសា (Exam Code / Seed) <span class="text-indigo-600/80 font-normal text-xs">— សម្រាប់រក្សា Answer Key ឱ្យដូចគ្នាគ្រប់ថ្នាក់</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="exam-seed"
+              value="EXAM-2026"
+              placeholder="ឧ. EXAM-2026 ឬ G10-MATH"
+              class="flex-1 px-4 py-2.5 rounded-xl border border-indigo-300 bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition text-sm sm:text-base font-bold text-indigo-900 uppercase"
+            />
+            <button
+              type="button"
+              id="btn-random-seed"
+              class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 text-xs sm:text-sm font-semibold transition shrink-0"
+              title="បង្កើតកូដវិញ្ញាសាថ្មី"
+            >
+              ប្តូរកូដ
+            </button>
+          </div>
+          <p class="text-xs text-indigo-700/85">
+            បញ្ចូលកូដដូចគ្នាសម្រាប់គ្រប់ថ្នាក់ និងគ្រប់ម៉ោងប្រឡង នោះលំដាប់ A, B, C, D... និង Answer Key នឹង<strong>មិនប្រែប្រួលទេ</strong>។
+          </p>
+        </div>
+
+        <!-- Question Set Selection -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-2.5">
+            បញ្ចូលបញ្ជីសំណួរប្រឡង (CSV)
+          </label>
+          <div class="space-y-2.5" id="set-selector">
+            <!-- Custom CSV Upload Option -->
+            <label class="flex items-start gap-3 p-4 rounded-2xl border-2 border-indigo-500 bg-indigo-50/60 cursor-pointer transition" data-set="custom">
+              <input type="radio" name="quizSet" value="custom" checked class="mt-1 w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
+              <div class="flex-1 space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="font-semibold text-indigo-900 text-sm sm:text-base">បញ្ចូលសំណួរផ្ទាល់ខ្លួន (CSV File)</div>
+                  <button
+                    type="button"
+                    id="btn-download-sample-csv"
+                    class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline"
+                  >
+                    ទាញយកគំរូ CSV
+                  </button>
+                </div>
+                <div class="text-xs text-indigo-700/80">ទម្រង់៖ ជួរឈរ A (សំណួរ), B (ចម្លើយត្រូវ), C, D, E... (ចម្លើយបន្លំ ២ ឬច្រើនជាងនេះ)</div>
+                <div class="flex items-center gap-2 flex-wrap pt-1">
+                  <input
+                    type="file"
+                    id="csv-file-input"
+                    accept=".csv,text/csv"
+                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer"
+                  />
+                  <span id="csv-upload-status" class="text-xs font-medium text-slate-600">មិនទាន់មានឯកសារ CSV ទេ</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Customizable Timer -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <label for="custom-minutes" class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              កំណត់រយៈពេលប្រឡង (នាទី)
+            </label>
+            <span id="duration-display-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">30 នាទី</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-min="15" class="preset-min-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-indigo-400 transition">15 នាទី</button>
+            <button type="button" data-min="30" class="preset-min-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition">30 នាទី</button>
+            <button type="button" data-min="45" class="preset-min-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-indigo-400 transition">45 នាទី</button>
+            <button type="button" data-min="60" class="preset-min-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:border-indigo-400 transition">60 នាទី</button>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <input
+                type="number"
+                id="custom-minutes"
+                min="1"
+                max="180"
+                value="30"
+                class="w-20 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-center font-bold text-slate-800 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none"
+              />
+              <span class="text-xs text-slate-500">នាទី</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options Toggles -->
+        <div class="space-y-2.5">
+          <!-- Info banner for OMR / EvalBee Auto-Slide -->
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <span class="text-sm text-amber-900 font-semibold block">របៀបបង្ហាញស្លាយស្វ័យប្រវត្តិ (OMR / EvalBee)</span>
+              <span class="text-xs text-amber-700">សំណួរនឹងប្តូរទៅសំណួរបន្ទាប់ដោយខ្លួនឯងតាមរយៈពេល (រយៈពេលសរុប ÷ <span id="omr-banner-q-count">ចំនួនសំណួរ</span>)។ សិស្សផាត់ចម្លើយ A, B, C លើក្រដាស OMR។</span>
+            </div>
+          </div>
+
+          <!-- Optional Shuffle Questions -->
+          <label class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="shuffle-questions" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-sm text-slate-700">ឆ្លាស់លំដាប់សំណួរដោយចៃដន្យ (ចម្លើយ A, B, C ត្រូវបានឆ្លាស់ដោយស្វ័យប្រវត្តិជានិច្ច)</span>
+          </label>
+        </div>
+
+        <!-- Start & Download Answer Key Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            id="btn-start"
+            class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-200 active:scale-[0.99] transition flex items-center justify-center gap-2"
+          >
+            <span>ចាប់ផ្តើមបង្ហាញស្លាយ</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </button>
+
+          <button
+            id="btn-start-answer-key"
+            type="button"
+            class="py-3.5 px-5 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-700 border-2 border-indigo-200 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 shrink-0"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <span>ទាញយក Answer Key</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QUIZ SCREEN ==================== -->
+  <div id="quiz-screen" class="hidden min-h-screen flex flex-col">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <div class="max-w-5xl mx-auto px-4 py-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-sm shrink-0">ICT</span>
+            <div class="min-w-0">
+              <div id="header-name" class="text-sm font-bold text-slate-800 truncate">បេក្ខជន៖ ទូទៅ</div>
+              <div id="header-progress-text" class="text-xs text-slate-500">សំណួរ 1 / 0</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-2.5">
+            <!-- Timer -->
+            <div id="timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-sm sm:text-base tabular-nums transition-colors">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span id="timer-display">30:00</span>
+            </div>
+
+            <!-- Full Screen Button -->
+            <button
+              id="btn-fullscreen"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1"
+              title="ពេញអេក្រង់ (Full Screen - ចុច F)"
+            >
+              <svg id="icon-fs-enter" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+              </svg>
+              <svg id="icon-fs-exit" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m5 5L3 3m12 6V4h5m-5 5l6-6M9 15v5H4m5-5l-6 6m12-6v5h5m-5-5l6 6"/>
+              </svg>
+              <span id="label-fullscreen" class="hidden sm:inline">ពេញអេក្រង់</span>
+            </button>
+
+            <!-- Header Answer Key (for EvalBee) -->
+            <button
+              id="btn-header-answer-key"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1"
+              title="ទាញយក Answer Key សម្រាប់ EvalBee"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span class="hidden sm:inline">Answer Key</span>
+            </button>
+
+            <!-- Header Submit -->
+            <button
+              id="btn-header-submit"
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+            >
+              បញ្ជូនចម្លើយ
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full transition-all duration-300" style="width: 2%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Slide Area -->
+    <main class="flex-1 flex items-center justify-center p-3 sm:p-5">
+      <div class="w-full max-w-5xl">
+        <div id="question-card" class="bg-white rounded-3xl shadow-xl shadow-indigo-100/70 border border-slate-100 p-5 sm:p-8 fade-in">
+          <!-- Combined Row: Question Badge + Per-Question Auto-Slide Timer Bar -->
+          <div class="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap mb-4">
+            <span id="question-badge" class="inline-flex items-center px-4 py-2 rounded-2xl bg-indigo-600 text-white text-xl sm:text-3xl font-bold shadow-md shadow-indigo-200 tracking-wide shrink-0">
+              សំណួរទី 1 / 0
+            </span>
+
+            <!-- Per-Question Auto-Slide Timer Bar (OMR Mode) inline with badge -->
+            <div id="omr-slide-timer-wrap" class="hidden flex-1 min-w-[210px] p-2.5 sm:px-4 sm:py-2 rounded-2xl bg-amber-50/90 border border-amber-200/80">
+              <div class="flex items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                <span class="font-semibold text-amber-900 flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span>នៅសល់៖ <span id="omr-slide-countdown" class="font-bold text-amber-700 tabular-nums text-sm sm:text-base">36 វិនាទី</span></span>
+                </span>
+                <button
+                  id="btn-omr-pause"
+                  type="button"
+                  class="px-2.5 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 text-xs font-semibold transition shrink-0"
+                >
+                  ផ្អាក
+                </button>
+              </div>
+              <div class="w-full h-1.5 bg-amber-200/70 rounded-full overflow-hidden">
+                <div id="omr-slide-progress" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <span id="question-set-label" class="hidden text-xs sm:text-sm text-slate-400 font-medium truncate"></span>
+          </div>
+
+          <!-- Question Text -->
+          <h2 id="question-text" class="text-lg sm:text-2xl font-semibold text-slate-800 leading-relaxed mb-5">
+            ...
+          </h2>
+
+          <!-- Options A, B, C -->
+          <div id="options-container" class="space-y-3"></div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center justify-between gap-3 mt-6 pt-5 border-t border-slate-100">
+            <button
+              id="btn-prev"
+              class="px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm sm:text-base transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+              </svg>
+              <span>មុន</span>
+            </button>
+
+            <span id="answered-status-pill" class="text-xs sm:text-sm text-slate-500 hidden sm:inline"></span>
+
+            <button
+              id="btn-next"
+              class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm sm:text-base shadow-md shadow-indigo-200 transition flex items-center gap-2"
+            >
+              <span id="btn-next-label">បន្ទាប់</span>
+              <svg id="btn-next-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== RESULTS SCREEN ==================== -->
+  <div id="results-screen" class="hidden min-h-screen py-8 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto space-y-6 fade-in">
+      <!-- Score Card -->
+      <div class="bg-white rounded-3xl shadow-xl shadow-indigo-100/70 border border-slate-100 overflow-hidden">
+        <div id="result-banner" class="p-6 sm:p-8 text-center text-white bg-gradient-to-r from-emerald-600 to-teal-600">
+          <div id="pass-fail-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-sm font-bold mb-3">
+            ជាប់
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold">លទ្ធផលនៃការប្រឡង</h2>
+          <p id="result-candidate" class="text-white/90 mt-1 text-sm sm:text-base"></p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center mb-6">
+            <div class="bg-indigo-50 rounded-2xl p-4 border border-indigo-100">
+              <div id="res-score" class="text-2xl sm:text-3xl font-bold text-indigo-700">0 / 0</div>
+              <div class="text-xs sm:text-sm text-slate-600 mt-1">ពិន្ទុសរុប</div>
+            </div>
+            <div class="bg-blue-50 rounded-2xl p-4 border border-blue-100">
+              <div id="res-percent" class="text-2xl sm:text-3xl font-bold text-blue-700">0%</div>
+              <div class="text-xs sm:text-sm text-slate-600 mt-1">ភាគរយ</div>
+            </div>
+            <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+              <div id="res-correct" class="text-2xl sm:text-3xl font-bold text-emerald-700">0</div>
+              <div class="text-xs sm:text-sm text-slate-600 mt-1">ចម្លើយត្រូវ</div>
+            </div>
+            <div class="bg-rose-50 rounded-2xl p-4 border border-rose-100">
+              <div id="res-wrong" class="text-2xl sm:text-3xl font-bold text-rose-700">0</div>
+              <div class="text-xs sm:text-sm text-slate-600 mt-1">ខុស / មិនឆ្លើយ</div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-6 text-sm text-slate-600 mb-6 flex-wrap">
+            <div>រយៈពេលប្រើប្រាស់៖ <span id="res-time" class="font-bold text-slate-800">00:00</span></div>
+            <div>មិនបានឆ្លើយ៖ <span id="res-unanswered" class="font-bold text-amber-600">0</span> សំណួរ</div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button id="btn-review" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm sm:text-base transition shadow-sm">
+              មើលចម្លើយឡើងវិញ
+            </button>
+            <button id="btn-results-answer-key" type="button" class="py-3 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-sm sm:text-base transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              <span>ទាញយក Answer Key</span>
+            </button>
+            <button id="btn-retake" class="py-3 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold text-sm sm:text-base transition">
+              ធ្វើម្តងទៀត
+            </button>
+            <button id="btn-home" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm sm:text-base transition">
+              ត្រឡប់ទៅទំព័រដើម
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Section (Initially Hidden) -->
+      <div id="review-section" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">ពិនិត្យចម្លើយឡើងវិញ</h3>
+          <div class="flex items-center gap-2">
+            <button id="filter-all" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">
+              ទាំងអស់
+            </button>
+            <button id="filter-wrong" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              តែចម្លើយខុស / មិនឆ្លើយ
+            </button>
+          </div>
+        </div>
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ANSWER KEY DOWNLOAD MODAL ==================== -->
+  <div id="answer-key-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">ទាញយក Answer Key</h3>
+          <p id="ak-modal-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="btn-ak-close" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 mt-4">
+        <button id="btn-download-evalbee" type="button" class="w-full p-4 rounded-2xl border-2 border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 flex items-center gap-3.5 text-left transition">
+          <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-sm sm:text-base">Answer Key សម្រាប់ EvalBee (A / B / C)</div>
+            <div class="text-xs text-amber-800 mt-0.5">ទាញយក CSV តាមលំដាប់ចម្លើយ A, B, C ដែលបានឆ្លាស់រួចសម្រាប់បញ្ចូលក្នុង EvalBee</div>
+          </div>
+        </button>
+
+        <button id="btn-download-csv" type="button" class="w-full p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 flex items-center gap-3.5 text-left transition">
+          <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-sm sm:text-base">ទាញយកជា CSV / Excel</div>
+            <div class="text-xs text-emerald-700 mt-0.5">គាំទ្រអក្សរខ្មែរ UTF-8 BOM (ល.រ, សំណួរ, ចម្លើយត្រឹមត្រូវ, ចម្លើយបន្លំ ១, ចម្លើយបន្លំ ២)</div>
+          </div>
+        </button>
+
+        <button id="btn-print-pdf" type="button" class="w-full p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 flex items-center gap-3.5 text-left transition">
+          <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-bold text-sm sm:text-base">បោះពុម្ព / រក្សាទុកជា PDF</div>
+            <div class="text-xs text-indigo-700 mt-0.5">បើកតារាង Answer Key ទាំង <span id="ak-pdf-q-count">0</span> សំណួរ សម្រាប់ Print ឬ Save as PDF</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 fade-in">
+      <h3 class="text-lg font-bold text-slate-800 mb-2">បញ្ជាក់ការបញ្ជូនចម្លើយ</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="btn-modal-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          បន្តធ្វើសំណួរ
+        </button>
+        <button id="btn-modal-confirm" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+          បញ្ជូនឥឡូវនេះ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // QUESTION DATASETS
+    // Format: [question, correctAnswer, distractor1, distractor2, ...]
+    // =========================================================================
+    const QUESTION_SETS = {
+      custom: {
+        title: "ឈុតសំណួរផ្ទាល់ខ្លួន (Custom CSV)",
+        questions: []
+      }
+    };
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const LABELS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+    let state = {
+      candidateName: "",
+      examSeed: "EXAM-2026",
+      selectedSetKey: "custom",
+      shuffleQuestions: false,
+      autoAdvance: false,
+      omrMode: true,
+      totalTimeSeconds: 30 * 60,
+      questions: [],
+      userAnswers: [],
+      currentIndex: 0,
+      timeLeft: 30 * 60,
+      timerInterval: null,
+      autoAdvanceTimeout: null,
+      perQuestionSeconds: 36,
+      slideTimeLeft: 36,
+      omrPaused: false,
+      reviewFilter: "all"
+    };
+
+    // Deterministic string hash (FNV-1a 32-bit) for Seeded PRNG
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      const s = String(str || "DEFAULT");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    // Seeded pseudo-random generator (Mulberry32)
+    function createSeededRandom(seedStr) {
+      let a = hashSeed(seedStr);
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Fisher-Yates shuffle helper (uses seeded rng if provided)
+    function shuffleArray(arr, rng = Math.random) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const setLabels = document.querySelectorAll("#set-selector label");
+    const candidateInput = document.getElementById("candidate-name");
+    const examSeedInput = document.getElementById("exam-seed");
+    const btnRandomSeed = document.getElementById("btn-random-seed");
+    const shuffleCheckbox = document.getElementById("shuffle-questions");
+    const customMinutesInput = document.getElementById("custom-minutes");
+    const presetMinButtons = document.querySelectorAll(".preset-min-btn");
+    const durationDisplayBadge = document.getElementById("duration-display-badge");
+    const pillQCount = document.getElementById("pill-q-count");
+    const pillDuration = document.getElementById("pill-duration");
+    const pillPerQ = document.getElementById("pill-per-q");
+    const omrBannerQCount = document.getElementById("omr-banner-q-count");
+    const akPdfQCount = document.getElementById("ak-pdf-q-count");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const iconFsEnter = document.getElementById("icon-fs-enter");
+    const iconFsExit = document.getElementById("icon-fs-exit");
+    const labelFullscreen = document.getElementById("label-fullscreen");
+    const btnHeaderAnswerKey = document.getElementById("btn-header-answer-key");
+    const btnHeaderSubmit = document.getElementById("btn-header-submit");
+    const headerName = document.getElementById("header-name");
+    const csvFileInput = document.getElementById("csv-file-input");
+    const csvUploadStatus = document.getElementById("csv-upload-status");
+    const btnDownloadSampleCsv = document.getElementById("btn-download-sample-csv");
+
+    const answerKeyModal = document.getElementById("answer-key-modal");
+    const akModalSubtitle = document.getElementById("ak-modal-subtitle");
+    const navAnsweredCount = document.getElementById("nav-answered-count");
+    const headerProgressText = document.getElementById("header-progress-text");
+    const timerBox = document.getElementById("timer-box");
+    const timerDisplay = document.getElementById("timer-display");
+    const progressBar = document.getElementById("progress-bar");
+    const navDrawer = document.getElementById("navigator-drawer");
+    const navGrid = document.getElementById("navigator-grid");
+
+    const questionCard = document.getElementById("question-card");
+    const questionBadge = document.getElementById("question-badge");
+    const questionSetLabel = document.getElementById("question-set-label");
+    const omrSlideTimerWrap = document.getElementById("omr-slide-timer-wrap");
+    const omrSlideCountdown = document.getElementById("omr-slide-countdown");
+    const omrSlideProgress = document.getElementById("omr-slide-progress");
+    const btnOmrPause = document.getElementById("btn-omr-pause");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const answeredStatusPill = document.getElementById("answered-status-pill");
+
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnNextLabel = document.getElementById("btn-next-label");
+    const btnNextIcon = document.getElementById("btn-next-icon");
+
+    const confirmModal = document.getElementById("confirm-modal");
+    const confirmModalText = document.getElementById("confirm-modal-text");
+
+    // =========================================================================
+    // FULL SCREEN LOGIC
+    // =========================================================================
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function updateFullScreenUI() {
+      const isFs = Boolean(document.fullscreenElement);
+      if (iconFsEnter) iconFsEnter.classList.toggle("hidden", isFs);
+      if (iconFsExit) iconFsExit.classList.toggle("hidden", !isFs);
+      if (labelFullscreen) labelFullscreen.textContent = isFs ? "ចាកចេញ" : "ពេញអេក្រង់";
+    }
+
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener("click", toggleFullScreen);
+    }
+    document.addEventListener("fullscreenchange", updateFullScreenUI);
+
+    // Keyboard shortcut 'F' for Full Screen when quiz screen is visible
+    document.addEventListener("keydown", (e) => {
+      if (quizScreen.classList.contains("hidden")) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key.toLowerCase() === "f") {
+        toggleFullScreen();
+      }
+    });
+
+    // =========================================================================
+    // START SCREEN INTERACTIONS
+    // =========================================================================
+    function getActiveQuestionCount() {
+      return QUESTION_SETS[state.selectedSetKey]?.questions?.length || 0;
+    }
+
+    function updateDurationUI(minutes) {
+      const clamped = Math.max(1, Math.min(180, parseInt(minutes, 10) || 30));
+      customMinutesInput.value = clamped;
+      state.totalTimeSeconds = clamped * 60;
+
+      const qCount = getActiveQuestionCount();
+      if (pillQCount) pillQCount.textContent = qCount;
+      if (omrBannerQCount) omrBannerQCount.textContent = qCount > 0 ? qCount : "ចំនួនសំណួរ";
+      if (akPdfQCount) akPdfQCount.textContent = qCount;
+
+      durationDisplayBadge.textContent = `${clamped} នាទី`;
+      pillDuration.textContent = `${clamped} នាទី`;
+      if (pillPerQ) {
+        if (qCount > 0) {
+          const perQ = Math.max(1, Math.floor(state.totalTimeSeconds / qCount));
+          pillPerQ.textContent = `${perQ} វិនាទី`;
+        } else {
+          pillPerQ.textContent = "-";
+        }
+      }
+
+      presetMinButtons.forEach((btn) => {
+        const isMatch = parseInt(btn.dataset.min, 10) === clamped;
+        btn.classList.toggle("border-indigo-600", isMatch);
+        btn.classList.toggle("bg-indigo-600", isMatch);
+        btn.classList.toggle("text-white", isMatch);
+        btn.classList.toggle("shadow-sm", isMatch);
+        btn.classList.toggle("border-slate-300", !isMatch);
+        btn.classList.toggle("bg-white", !isMatch);
+        btn.classList.toggle("text-slate-700", !isMatch);
+      });
+    }
+
+    presetMinButtons.forEach((btn) => {
+      btn.addEventListener("click", () => updateDurationUI(btn.dataset.min));
+    });
+
+    customMinutesInput.addEventListener("input", () => {
+      const val = parseInt(customMinutesInput.value, 10);
+      if (!isNaN(val) && val >= 1 && val <= 180) {
+        updateDurationUI(val);
+      }
+    });
+
+    customMinutesInput.addEventListener("blur", () => {
+      updateDurationUI(customMinutesInput.value);
+    });
+
+    setLabels.forEach((label) => {
+      label.addEventListener("click", (e) => {
+        if (e.target.closest("#btn-download-sample-csv")) return;
+        const key = label.dataset.set;
+        state.selectedSetKey = key;
+        setLabels.forEach((l) => {
+          const isSelected = l.dataset.set === key;
+          l.classList.toggle("border-indigo-500", isSelected);
+          l.classList.toggle("bg-indigo-50/60", isSelected);
+          l.classList.toggle("border-slate-200", !isSelected);
+          l.classList.toggle("bg-white", !isSelected);
+          const radio = l.querySelector("input[type=radio]");
+          if (radio) radio.checked = isSelected;
+        });
+        updateDurationUI(customMinutesInput.value);
+      });
+    });
+
+    // RFC-4180 style CSV parser supporting quoted fields & Khmer UTF-8
+    function parseCSV(text) {
+      const clean = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === '\r' && next === '\n') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === '\n' || ch === '\r') {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    csvFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const rows = parseCSV(ev.target.result || "");
+          const parsedQuestions = [];
+
+          rows.forEach((cols, idx) => {
+            if (cols.length < 3) return;
+            const q = cols[0];
+            const correct = cols[1];
+            const distractors = cols.slice(2).filter((d) => d && d.trim() !== "");
+            if (!q || !correct || distractors.length === 0) return;
+            // Skip header row if detected
+            if (idx === 0 && /សំណួរ|question/i.test(q)) return;
+            parsedQuestions.push([q, correct, ...distractors]);
+          });
+
+          if (parsedQuestions.length === 0) {
+            csvUploadStatus.textContent = "រកមិនឃើញសំណួរត្រឹមត្រូវទេ។ សូមពិនិត្យទម្រង់ A, B, C, D!";
+            csvUploadStatus.className = "text-xs font-semibold text-rose-600";
+            return;
+          }
+
+          QUESTION_SETS.custom.title = `ឈុតផ្ទាល់ខ្លួន៖ ${file.name.replace(/\.csv$/i, "")}`;
+          QUESTION_SETS.custom.questions = parsedQuestions;
+
+          csvUploadStatus.textContent = `បានផ្ទុក ${parsedQuestions.length} សំណួរ រួចរាល់!`;
+          csvUploadStatus.className = "text-xs font-semibold text-emerald-700";
+
+          // Automatically select the custom CSV option
+          const customLabel = document.querySelector('#set-selector label[data-set="custom"]');
+          if (customLabel) customLabel.click();
+
+          // Update dynamic question count & time per question
+          updateDurationUI(customMinutesInput.value);
+        } catch (err) {
+          csvUploadStatus.textContent = "មានបញ្ហាក្នុងការអានឯកសារ CSV។";
+          csvUploadStatus.className = "text-xs font-semibold text-rose-600";
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    btnDownloadSampleCsv.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const sampleRows = [
+        ["សំណួរ", "ចម្លើយត្រឹមត្រូវ", "ចម្លើយបន្លំ ១", "ចម្លើយបន្លំ ២", "ចម្លើយបន្លំ ៣ (ស្រេចចិត្ត)"],
+        ["តើ 1 + 1 ស្មើនឹងប៉ុន្មាន?", "2", "3", "4", "5"],
+        ["តើរាជធានីនៃប្រទេសកម្ពុជាគឺជាអ្វី?", "ភ្នំពេញ", "សៀមរាប", "បាត់ដំបង", ""]
+      ];
+      const csvContent = "\uFEFF" + sampleRows.map((r) => r.map(csvEscape).join(",")).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Sample_Questions_Template.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btn-start").addEventListener("click", startQuiz);
+
+    // Randomize Exam Seed button
+    btnRandomSeed.addEventListener("click", () => {
+      const code = "EXAM-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+      examSeedInput.value = code;
+      state.examSeed = code;
+    });
+
+    examSeedInput.addEventListener("input", () => {
+      state.examSeed = examSeedInput.value.trim().toUpperCase() || "EXAM-2026";
+    });
+
+    // Build deterministic questions list from Exam Seed so Answer Key stays identical across classes
+    function buildQuestionsFromSeed() {
+      const rawSet = QUESTION_SETS[state.selectedSetKey];
+      const seed = (examSeedInput.value.trim().toUpperCase() || "EXAM-2026");
+      state.examSeed = seed;
+      const baseList = state.shuffleQuestions
+        ? shuffleArray(rawSet.questions, createSeededRandom(`${seed}::QUESTIONS`))
+        : rawSet.questions;
+
+      return baseList.map((item, qIdx) => {
+        const [qText, correctText, ...distractors] = item;
+        const validDistractors = distractors.filter((d) => d && String(d).trim() !== "");
+        const optRng = createSeededRandom(`${seed}::Q${qIdx}::${qText}`);
+        const shuffledOpts = shuffleArray([
+          { text: correctText, isCorrect: true },
+          ...validDistractors.map((d) => ({ text: d, isCorrect: false }))
+        ], optRng);
+        return {
+          question: qText,
+          options: shuffledOpts,
+          correctIndex: shuffledOpts.findIndex((o) => o.isCorrect)
+        };
+      });
+    }
+
+    // =========================================================================
+    // QUIZ LOGIC
+    // =========================================================================
+    function startQuiz() {
+      if (state.selectedSetKey === "custom" && QUESTION_SETS.custom.questions.length === 0) {
+        csvUploadStatus.textContent = "សូមបញ្ចូលឯកសារ CSV ជាមុនសិន!";
+        csvUploadStatus.className = "text-xs font-semibold text-rose-600";
+        csvFileInput.focus();
+        return;
+      }
+
+      clearTimeout(state.autoAdvanceTimeout);
+      updateDurationUI(customMinutesInput.value);
+
+      state.candidateName = candidateInput.value.trim();
+      if (headerName) {
+        headerName.textContent = state.candidateName ? state.candidateName : "បេក្ខជន៖ ទូទៅ";
+      }
+      state.shuffleQuestions = shuffleCheckbox.checked;
+      state.omrMode = true; // Always OMR / EvalBee auto-slide presentation mode
+
+      state.questions = buildQuestionsFromSeed();
+
+      state.userAnswers = new Array(state.questions.length).fill(null);
+      state.currentIndex = 0;
+      state.timeLeft = state.totalTimeSeconds;
+      state.perQuestionSeconds = Math.max(1, Math.floor(state.totalTimeSeconds / state.questions.length));
+      state.slideTimeLeft = state.perQuestionSeconds;
+      state.omrPaused = false;
+      btnOmrPause.textContent = "ផ្អាក";
+
+      startScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      document.getElementById("review-section").classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      if (navDrawer) navDrawer.classList.add("hidden");
+
+      renderNavigator();
+      renderQuestion();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function ensureCurrentSessionQuestions() {
+      state.shuffleQuestions = shuffleCheckbox.checked;
+      state.questions = buildQuestionsFromSeed();
+    }
+
+    function startTimer() {
+      clearInterval(state.timerInterval);
+      updateTimerDisplay();
+      updateOmrSlideTimerUI();
+      state.timerInterval = setInterval(() => {
+        if (state.omrMode && state.omrPaused) return;
+
+        state.timeLeft--;
+        updateTimerDisplay();
+
+        // Auto-advance slide in OMR mode based on (totalTime / totalQuestions)
+        if (state.omrMode && state.timeLeft > 0) {
+          state.slideTimeLeft--;
+          if (state.slideTimeLeft <= 0) {
+            if (state.currentIndex < state.questions.length - 1) {
+              state.currentIndex++;
+              state.slideTimeLeft = state.perQuestionSeconds;
+              renderQuestion();
+            } else {
+              clearInterval(state.timerInterval);
+              openAnswerKeyModal();
+              return;
+            }
+          }
+          updateOmrSlideTimerUI();
+        }
+
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerInterval);
+          if (state.omrMode) {
+            openAnswerKeyModal();
+          } else {
+            submitQuiz(true);
+          }
+        }
+      }, 1000);
+    }
+
+    function updateOmrSlideTimerUI() {
+      if (!state.omrMode) {
+        omrSlideTimerWrap.classList.add("hidden");
+        return;
+      }
+      omrSlideTimerWrap.classList.remove("hidden");
+      const secLeft = Math.max(0, state.slideTimeLeft);
+      omrSlideCountdown.textContent = `${secLeft} វិនាទី`;
+      const pct = state.perQuestionSeconds > 0 ? (secLeft / state.perQuestionSeconds) * 100 : 0;
+      omrSlideProgress.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = formatTime(Math.max(0, state.timeLeft));
+      timerBox.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-bold text-sm sm:text-base tabular-nums transition-colors";
+      if (state.timeLeft <= 60) {
+        timerBox.classList.add("bg-rose-50", "text-rose-700", "border-rose-300");
+      } else if (state.timeLeft <= 300) {
+        timerBox.classList.add("bg-amber-50", "text-amber-700", "border-amber-300");
+      } else {
+        timerBox.classList.add("bg-indigo-50", "text-indigo-700", "border-indigo-200");
+      }
+    }
+
+    function renderQuestion() {
+      const idx = state.currentIndex;
+      const total = state.questions.length;
+      const q = state.questions[idx];
+      const selected = state.userAnswers[idx];
+
+      headerProgressText.textContent = `សំណួរ ${idx + 1} / ${total}`;
+      questionBadge.textContent = `សំណួរទី ${idx + 1} / ${total}`;
+      questionText.textContent = q.question;
+      progressBar.style.width = `${((idx + 1) / total) * 100}%`;
+
+      const answeredTotal = state.userAnswers.filter((a) => a !== null).length;
+      answeredStatusPill.textContent = state.omrMode
+        ? "របៀបបង្ហាញលើស្លាយ (សិស្សផាត់លើក្រដាស OMR)"
+        : `ឆ្លើយរួច ${answeredTotal} / ${total}`;
+      if (navAnsweredCount) navAnsweredCount.textContent = answeredTotal;
+
+      // Update header controls for OMR presentation mode
+      if (state.omrMode) {
+        btnHeaderSubmit.textContent = "បញ្ចប់ការបង្ហាញ";
+        if (questionSetLabel) {
+          questionSetLabel.textContent = `OMR / EvalBee Slide Mode • ${state.perQuestionSeconds} វិនាទី/សំណួរ`;
+        }
+        updateOmrSlideTimerUI();
+      } else {
+        btnHeaderSubmit.textContent = "បញ្ជូនចម្លើយ";
+        if (questionSetLabel) {
+          questionSetLabel.textContent = QUESTION_SETS[state.selectedSetKey].title;
+        }
+        omrSlideTimerWrap.classList.add("hidden");
+      }
+
+      // Render A, B, C options
+      optionsContainer.innerHTML = "";
+      q.options.forEach((opt, optIdx) => {
+        const isChosen = !state.omrMode && selected === optIdx;
+        const btn = document.createElement(state.omrMode ? "div" : "button");
+        if (!state.omrMode) btn.type = "button";
+        btn.className = state.omrMode
+          ? "w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-white flex items-start gap-4 shadow-sm"
+          : `option-card w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3.5 focus:outline-none ${
+              isChosen
+                ? "border-indigo-600 bg-indigo-50 shadow-sm"
+                : "border-slate-200 bg-white hover:border-indigo-300 hover:bg-slate-50"
+            }`;
+
+        btn.innerHTML = `
+          <span class="shrink-0 ${state.omrMode ? "w-10 h-10 sm:w-11 sm:h-11 text-lg" : "w-9 h-9 text-sm sm:text-base"} rounded-xl flex items-center justify-center font-bold transition-colors ${
+            isChosen
+              ? "bg-indigo-600 text-white"
+              : state.omrMode ? "bg-indigo-50 text-indigo-700 border border-indigo-200" : "bg-slate-100 text-slate-700"
+          }">${LABELS[optIdx]}</span>
+          <span class="flex-1 ${state.omrMode ? "pt-1 text-lg sm:text-xl text-slate-800 font-medium" : "pt-1.5 text-sm sm:text-base"} leading-relaxed ${
+            isChosen ? "text-indigo-950 font-medium" : "text-slate-700"
+          }">${escapeHtml(opt.text)}</span>
+        `;
+
+        if (!state.omrMode) {
+          btn.addEventListener("click", () => {
+            clearTimeout(state.autoAdvanceTimeout);
+            state.userAnswers[idx] = optIdx;
+            renderQuestion();
+            updateNavigatorItem(idx);
+
+            if (state.autoAdvance && idx < state.questions.length - 1) {
+              state.autoAdvanceTimeout = setTimeout(() => {
+                if (state.currentIndex === idx) {
+                  state.currentIndex++;
+                  renderQuestion();
+                }
+              }, 500);
+            }
+          });
+        }
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Navigation button states
+      btnPrev.disabled = idx === 0;
+      if (idx === total - 1) {
+        btnNextLabel.textContent = state.omrMode ? "បញ្ចប់ & មើល Answer Key" : "បញ្ជូនចម្លើយ";
+        btnNext.classList.remove("bg-indigo-600", "hover:bg-indigo-700", "shadow-indigo-200");
+        btnNext.classList.add("bg-emerald-600", "hover:bg-emerald-700", "shadow-emerald-200");
+        btnNextIcon.classList.add("hidden");
+      } else {
+        btnNextLabel.textContent = "បន្ទាប់";
+        btnNext.classList.add("bg-indigo-600", "hover:bg-indigo-700", "shadow-indigo-200");
+        btnNext.classList.remove("bg-emerald-600", "hover:bg-emerald-700", "shadow-emerald-200");
+        btnNextIcon.classList.remove("hidden");
+      }
+
+      highlightCurrentInNavigator();
+    }
+
+    function renderNavigator() {
+      if (!navGrid) return;
+      navGrid.innerHTML = "";
+      state.questions.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `nav-btn-${i}`;
+        btn.textContent = i + 1;
+        btn.addEventListener("click", () => {
+          state.currentIndex = i;
+          renderQuestion();
+        });
+        navGrid.appendChild(btn);
+        updateNavigatorItem(i);
+      });
+    }
+
+    function updateNavigatorItem(i) {
+      const btn = document.getElementById(`nav-btn-${i}`);
+      if (!btn) return;
+      const isAnswered = state.userAnswers[i] !== null;
+      const isCurrent = i === state.currentIndex;
+      btn.className = `h-9 rounded-xl text-xs sm:text-sm font-bold border transition ${
+        isAnswered
+          ? "bg-indigo-600 text-white border-indigo-600"
+          : "bg-white text-slate-600 border-slate-300 hover:border-indigo-400"
+      }`;
+      if (isCurrent) {
+        btn.className += " ring-2 ring-offset-1 ring-amber-400";
+      }
+    }
+
+    function highlightCurrentInNavigator() {
+      state.questions.forEach((_, i) => updateNavigatorItem(i));
+    }
+
+    // Buttons
+    btnOmrPause.addEventListener("click", () => {
+      state.omrPaused = !state.omrPaused;
+      btnOmrPause.textContent = state.omrPaused ? "បន្ត" : "ផ្អាក";
+    });
+
+    btnPrev.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        state.slideTimeLeft = state.perQuestionSeconds;
+        renderQuestion();
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        state.slideTimeLeft = state.perQuestionSeconds;
+        renderQuestion();
+      } else if (state.omrMode) {
+        clearInterval(state.timerInterval);
+        openAnswerKeyModal();
+      } else {
+        openConfirmSubmit();
+      }
+    });
+
+    const btnToggleNav = document.getElementById("btn-toggle-nav");
+    if (btnToggleNav && navDrawer) {
+      btnToggleNav.addEventListener("click", () => {
+        navDrawer.classList.toggle("hidden");
+      });
+    }
+
+    btnHeaderAnswerKey.addEventListener("click", openAnswerKeyModal);
+    btnHeaderSubmit.addEventListener("click", () => {
+      if (state.omrMode) {
+        clearInterval(state.timerInterval);
+        quizScreen.classList.add("hidden");
+        startScreen.classList.remove("hidden");
+        openAnswerKeyModal();
+      } else {
+        openConfirmSubmit();
+      }
+    });
+
+    function openConfirmSubmit() {
+      const unanswered = state.userAnswers.filter((a) => a === null).length;
+      if (unanswered > 0) {
+        confirmModalText.textContent = `អ្នកនៅសល់ ${unanswered} សំណួរដែលមិនទាន់បានឆ្លើយ។ តើអ្នកពិតជាចង់បញ្ជូនចម្លើយឥឡូវនេះមែនទេ?`;
+      } else {
+        confirmModalText.textContent = `អ្នកបានឆ្លើយសំណួរទាំង ${state.questions.length} រួចរាល់ហើយ! តើអ្នកចង់បញ្ជូនចម្លើយដើម្បីមើលលទ្ធផលឥឡូវនេះមែនទេ?`;
+      }
+      confirmModal.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-modal-cancel").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+    });
+
+    document.getElementById("btn-modal-confirm").addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+      submitQuiz(false);
+    });
+
+    // =========================================================================
+    // SUBMIT & RESULTS
+    // =========================================================================
+    function submitQuiz(autoSubmitted = false) {
+      clearInterval(state.timerInterval);
+
+      const total = state.questions.length;
+      let correct = 0;
+      let unanswered = 0;
+
+      state.questions.forEach((q, i) => {
+        const ans = state.userAnswers[i];
+        if (ans === null) {
+          unanswered++;
+        } else if (ans === q.correctIndex) {
+          correct++;
+        }
+      });
+
+      const wrong = total - correct - unanswered;
+      const percent = Math.round((correct / total) * 100);
+      const passed = percent >= 50;
+      const timeTaken = state.totalTimeSeconds - Math.max(0, state.timeLeft);
+
+      // Update UI
+      const banner = document.getElementById("result-banner");
+      const badge = document.getElementById("pass-fail-badge");
+      banner.className = `p-6 sm:p-8 text-center text-white bg-gradient-to-r ${
+        passed ? "from-emerald-600 to-teal-600" : "from-rose-600 to-orange-600"
+      }`;
+      badge.textContent = passed ? "ជាប់ (Passed)" : "ធ្លាក់ (Failed)";
+
+      document.getElementById("result-candidate").textContent =
+        (state.candidateName ? `បេក្ខជន៖ ${state.candidateName}` : "បេក្ខជន៖ ទូទៅ") +
+        (autoSubmitted ? " • អស់ពេលដោយស្វ័យប្រវត្តិ" : "");
+
+      document.getElementById("res-score").textContent = `${correct} / ${total}`;
+      document.getElementById("res-percent").textContent = `${percent}%`;
+      document.getElementById("res-correct").textContent = correct;
+      document.getElementById("res-wrong").textContent = wrong + unanswered;
+      document.getElementById("res-unanswered").textContent = unanswered;
+      document.getElementById("res-time").textContent = formatTime(timeTaken);
+
+      quizScreen.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Results actions
+    document.getElementById("btn-review").addEventListener("click", () => {
+      const reviewSection = document.getElementById("review-section");
+      reviewSection.classList.remove("hidden");
+      state.reviewFilter = "all";
+      updateFilterButtons();
+      renderReviewList();
+      reviewSection.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("btn-retake").addEventListener("click", startQuiz);
+
+    document.getElementById("btn-home").addEventListener("click", () => {
+      clearInterval(state.timerInterval);
+      clearTimeout(state.autoAdvanceTimeout);
+      resultsScreen.classList.add("hidden");
+      quizScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // =========================================================================
+    // ANSWER KEY DOWNLOAD (CSV / Excel & Print / PDF)
+    // =========================================================================
+    function openAnswerKeyModal() {
+      const currentSet = QUESTION_SETS[state.selectedSetKey];
+      const seed = (examSeedInput.value.trim().toUpperCase() || "EXAM-2026");
+      akModalSubtitle.textContent = `${currentSet.title} • កូដវិញ្ញាសា៖ ${seed}`;
+      answerKeyModal.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-start-answer-key").addEventListener("click", openAnswerKeyModal);
+    document.getElementById("btn-results-answer-key").addEventListener("click", openAnswerKeyModal);
+    document.getElementById("btn-ak-close").addEventListener("click", () => {
+      answerKeyModal.classList.add("hidden");
+    });
+
+    // Export EvalBee Answer Key CSV using the shuffled A/B/C order
+    document.getElementById("btn-download-evalbee").addEventListener("click", () => {
+      ensureCurrentSessionQuestions();
+      const headers = ["Question", "Answer (EvalBee)", "Correct Text"];
+      const rows = [headers.map(csvEscape).join(",")];
+
+      state.questions.forEach((q, index) => {
+        const correctLetter = LABELS[q.correctIndex];
+        const correctText = q.options[q.correctIndex].text;
+        rows.push([index + 1, correctLetter, correctText].map(csvEscape).join(","));
+      });
+
+      const csvContent = "\uFEFF" + rows.join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `EvalBee_Answer_Key_${state.examSeed}_${state.selectedSetKey.toUpperCase()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      answerKeyModal.classList.add("hidden");
+    });
+
+    function csvEscape(value) {
+      const str = String(value ?? "");
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    document.getElementById("btn-download-csv").addEventListener("click", () => {
+      ensureCurrentSessionQuestions();
+      const maxOpts = state.questions.reduce((max, q) => Math.max(max, q.options.length), 3);
+      const optHeaders = Array.from({ length: maxOpts }, (_, i) => LABELS[i] || `Opt${i + 1}`);
+      const headers = ["ល.រ", "សំណួរ", `ចម្លើយត្រឹមត្រូវ (${optHeaders.join("/")})`, ...optHeaders];
+      const rows = [headers.map(csvEscape).join(",")];
+
+      state.questions.forEach((q, index) => {
+        const correctLetter = LABELS[q.correctIndex] || String(q.correctIndex + 1);
+        const optTexts = Array.from({ length: maxOpts }, (_, i) => q.options[i]?.text || "");
+        rows.push([
+          index + 1,
+          q.question,
+          correctLetter,
+          ...optTexts
+        ].map(csvEscape).join(","));
+      });
+
+      // UTF-8 BOM ensures Khmer renders properly in Microsoft Excel
+      const csvContent = "\uFEFF" + rows.join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Answer_Key_${state.selectedSetKey.toUpperCase()}_${state.questions.length}Q.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      answerKeyModal.classList.add("hidden");
+    });
+
+    document.getElementById("btn-print-pdf").addEventListener("click", () => {
+      ensureCurrentSessionQuestions();
+      const currentSet = QUESTION_SETS[state.selectedSetKey];
+      const maxOpts = state.questions.reduce((max, q) => Math.max(max, q.options.length), 3);
+      const optLabels = Array.from({ length: maxOpts }, (_, i) => LABELS[i] || `Opt${i + 1}`);
+      const printWindow = window.open("", "_blank");
+      if (!printWindow) return;
+
+      const optHeaderCells = optLabels.map((l) => `<th>${l}</th>`).join("");
+      const tableRows = state.questions
+        .map((q, idx) => {
+          const correctLetter = LABELS[q.correctIndex] || String(q.correctIndex + 1);
+          const optCells = optLabels
+            .map((_, i) => `<td class="${q.correctIndex === i ? "correct" : ""}">${escapeHtml(q.options[i]?.text || "")}</td>`)
+            .join("");
+          return `
+            <tr>
+              <td class="num">${idx + 1}</td>
+              <td>${escapeHtml(q.question)}</td>
+              <td class="correct" style="text-align:center; font-size:14px;">${correctLetter}</td>
+              ${optCells}
+            </tr>
+          `;
+        })
+        .join("");
+
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="km">
+        <head>
+          <meta charset="UTF-8" />
+          <title>EvalBee Answer Key - ${escapeHtml(currentSet.title)}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+          <style>
+            body { font-family: 'Kantumruy Pro', sans-serif; color: #1e293b; padding: 24px; line-height: 1.5; }
+            h1 { font-size: 20px; margin: 0 0 6px; color: #1e1b4b; }
+            p { font-size: 13px; color: #475569; margin: 0 0 18px; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+            th { background-color: #eef2ff; color: #312e81; font-weight: 700; }
+            td.num { text-align: center; width: 42px; font-weight: 600; }
+            td.correct { background-color: #ecfdf5; color: #065f46; font-weight: 600; }
+            @media print {
+              body { padding: 0; }
+              tr { page-break-inside: avoid; }
+            }
+          </style>
+        </head>
+        <body>
+          <h1>Answer Key (EvalBee)៖ ${escapeHtml(currentSet.title)}</h1>
+          <p>កូដវិញ្ញាសា (Exam Code)៖ <strong>${escapeHtml(state.examSeed)}</strong> — សំណួរសរុបចំនួន ${state.questions.length} សំណួរ — ចម្លើយ ${optLabels.join(" / ")} ត្រូវបានឆ្លាស់រួចរាល់</p>
+          <table>
+            <thead>
+              <tr>
+                <th>ល.រ</th>
+                <th>សំណួរ</th>
+                <th>ចម្លើយ</th>
+                ${optHeaderCells}
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+          <script>
+            window.onload = function() {
+              setTimeout(function() { window.print(); }, 400);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      answerKeyModal.classList.add("hidden");
+    });
+
+    document.getElementById("filter-all").addEventListener("click", () => {
+      state.reviewFilter = "all";
+      updateFilterButtons();
+      renderReviewList();
+    });
+
+    document.getElementById("filter-wrong").addEventListener("click", () => {
+      state.reviewFilter = "wrong";
+      updateFilterButtons();
+      renderReviewList();
+    });
+
+    function updateFilterButtons() {
+      const fAll = document.getElementById("filter-all");
+      const fWrong = document.getElementById("filter-wrong");
+      if (state.reviewFilter === "all") {
+        fAll.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition";
+        fWrong.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      } else {
+        fWrong.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white transition";
+        fAll.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      }
+    }
+
+    function renderReviewList() {
+      const list = document.getElementById("review-list");
+      list.innerHTML = "";
+
+      let shownCount = 0;
+      state.questions.forEach((q, idx) => {
+        const userAns = state.userAnswers[idx];
+        const isCorrect = userAns === q.correctIndex;
+        if (state.reviewFilter === "wrong" && isCorrect) return;
+
+        shownCount++;
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-5 shadow-sm border border-slate-100";
+
+        let statusBadge = "";
+        if (userAns === null) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">មិនបានឆ្លើយ</span>`;
+        } else if (isCorrect) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">ត្រូវ</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold">ខុស</span>`;
+        }
+
+        const optionsHtml = q.options
+          .map((opt, optIdx) => {
+            const isRight = optIdx === q.correctIndex;
+            const isUserPick = optIdx === userAns;
+            let cls = "bg-slate-50 border-slate-200 text-slate-600";
+            let tag = "";
+
+            if (isRight) {
+              cls = "bg-emerald-50 border-emerald-400 text-emerald-900 font-medium";
+              tag = `<span class="text-xs font-bold text-emerald-700 shrink-0">✓ ត្រឹមត្រូវ</span>`;
+            } else if (isUserPick && !isRight) {
+              cls = "bg-rose-50 border-rose-400 text-rose-900 font-medium";
+              tag = `<span class="text-xs font-bold text-rose-700 shrink-0">✗ ចម្លើយរបស់អ្នក</span>`;
+            }
+
+            return `
+              <div class="p-3 rounded-xl border flex items-center justify-between gap-2 ${cls}">
+                <div class="flex items-start gap-2.5 text-sm">
+                  <span class="font-bold shrink-0">${LABELS[optIdx]}.</span>
+                  <span>${escapeHtml(opt.text)}</span>
+                </div>
+                ${tag}
+              </div>
+            `;
+          })
+          .join("");
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="font-semibold text-slate-800 text-sm sm:text-base leading-relaxed">
+              <span class="text-indigo-600 font-bold mr-1">${idx + 1}.</span>${escapeHtml(q.question)}
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="space-y-2">${optionsHtml}</div>
+        `;
+        list.appendChild(card);
+      });
+
+      if (shownCount === 0) {
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-100">
+            អស្ចារ្យណាស់! អ្នកគ្មានចម្លើយខុសនោះទេ។
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Initialize UI on load
+    updateDurationUI(customMinutesInput.value);
+  </script>
+</body>
+</html>
